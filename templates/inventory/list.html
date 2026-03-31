@@ -1,0 +1,85 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Inventory{% endblock %}
+{% block page_title %}Inventory Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div><h1>Farm Inventory</h1><p>Track feed, medicine, and equipment stock</p></div>
+  <div style="display:flex;gap:0.7rem;">
+    {% if low_stock %}<span class="badge badge-orange" style="font-size:0.8rem;padding:6px 12px;"><i class="fas fa-exclamation-triangle"></i> {{ low_stock|length }} low stock</span>{% endif %}
+    <a href="/admin/inventory/inventoryitem/add/" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Add Item</a>
+  </div>
+</div>
+
+{% if low_stock %}
+<div style="background:#fff8f0;border:1px solid #fcd34d;border-radius:12px;padding:1rem 1.4rem;margin-bottom:1.2rem;">
+  <div style="font-weight:700;font-size:0.88rem;color:#92400e;margin-bottom:0.6rem;"><i class="fas fa-exclamation-triangle"></i> Items Below Reorder Level</div>
+  <div style="display:flex;flex-wrap:wrap;gap:0.6rem;">
+    {% for item in low_stock %}
+    <span class="badge badge-orange">{{ item.name }} ({{ item.current_stock }} {{ item.unit.abbreviation|default:"units" }} left)</span>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<!-- FILTER -->
+<div class="panel" style="margin-bottom:1.2rem;">
+  <div class="panel-body" style="padding:0.8rem 1.4rem;">
+    <form method="get" style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap;">
+      <select name="category" class="form-control" style="height:36px;min-width:160px;">
+        <option value="">All Categories</option>
+        <option value="feed">Animal Feed</option>
+        <option value="medicine">Medicine</option>
+        <option value="equipment">Equipment</option>
+        <option value="chemicals">Chemicals</option>
+        <option value="other">Other</option>
+      </select>
+      <button type="submit" class="btn btn-ghost btn-sm" style="height:36px;"><i class="fas fa-filter"></i> Filter</button>
+    </form>
+  </div>
+</div>
+
+<div class="panel">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Item</th>
+        <th>Category</th>
+        <th>Current Stock</th>
+        <th>Reorder Level</th>
+        <th>Unit Price</th>
+        <th>Stock Value</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        <td><strong>{{ item.name }}</strong>{% if item.description %}<br><span style="font-size:0.72rem;color:var(--text-muted);">{{ item.description|truncatewords:8 }}</span>{% endif %}</td>
+        <td><span class="badge badge-blue">{{ item.get_category_display }}</span></td>
+        <td><strong {% if item.needs_reorder %}style="color:#ef4444;"{% endif %}>{{ item.current_stock }} {{ item.unit.abbreviation|default:"" }}</strong></td>
+        <td>{{ item.reorder_level }} {{ item.unit.abbreviation|default:"" }}</td>
+        <td>KES {{ item.unit_price|floatformat:0 }}</td>
+        <td>KES {{ item.stock_value|floatformat:0 }}</td>
+        <td>
+          {% if item.needs_reorder %}
+          <span class="badge badge-red"><i class="fas fa-exclamation-triangle"></i> Low Stock</span>
+          {% else %}
+          <span class="badge badge-green"><i class="fas fa-check"></i> OK</span>
+          {% endif %}
+        </td>
+        <td>
+          <div style="display:flex;gap:0.4rem;">
+            <a href="{% url 'stock_movement' item.pk %}" class="btn btn-primary btn-sm">Update Stock</a>
+            <a href="/admin/inventory/inventoryitem/{{ item.pk }}/change/" class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></a>
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8" style="text-align:center;padding:2rem;color:var(--text-muted);">No inventory items. <a href="/admin/inventory/inventoryitem/add/">Add your first item →</a></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Milk Dashboard{% endblock %}
+{% block page_title %}Milk Production{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div><h1>Milk Production</h1><p>Last 7 days records</p></div>
+  <div style="display:flex;gap:0.7rem;">
+    <a href="{% url 'livestock_cow_list' %}" class="btn btn-ghost btn-sm"><i class="fas fa-cow"></i> Select Cow to Record</a>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1rem;margin-bottom:1.5rem;">
+  {% for day, total in daily_totals.items %}
+  <div class="stat-card">
+    <div class="stat-card-header"><div class="stat-card-icon blue"><i class="fas fa-tint"></i></div></div>
+    <div class="stat-value">{{ total|floatformat:0 }}L</div>
+    <div class="stat-label">{{ day }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <span class="panel-title"><i class="fas fa-table" style="color:var(--green-mid)"></i> Recent Milk Records</span>
+  </div>
+  <table class="data-table">
+    <thead>
+      <tr><th>Date</th><th>Cow</th><th>Morning</th><th>Evening</th><th>Total</th><th>By</th></tr>
+    </thead>
+    <tbody>
+      {% for r in records %}
+      <tr>
+        <td>{{ r.date }}</td>
+        <td><strong>#{{ r.cow.tag_number }}</strong> {{ r.cow.name|default:"" }}</td>
+        <td>{{ r.morning_liters }}L</td>
+        <td>{{ r.evening_liters }}L</td>
+        <td><strong style="color:var(--green-mid);">{{ r.total_liters }}L</strong></td>
+        <td>{{ r.recorded_by|default:"—" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text-muted);">No milk records yet. Select a cow to add records.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div style="margin-top:1.5rem;">
+  <h3 style="font-size:0.9rem;font-weight:700;margin-bottom:1rem;color:var(--text);">Quick Add Milk Record</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0.8rem;">
+    {% for cow in cows %}
+    <a href="{% url 'add_milk_record' cow.pk %}" class="panel" style="text-decoration:none;transition:all 0.15s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+      <div class="panel-body" style="display:flex;align-items:center;gap:10px;">
+        <div style="font-size:1.5rem;">🐄</div>
+        <div>
+          <div style="font-weight:700;font-size:0.85rem;color:var(--text);">#{{ cow.tag_number }} {{ cow.name|default:"" }}</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);">{{ cow.breed }} · Tap to record milk</div>
+        </div>
+        <i class="fas fa-plus" style="margin-left:auto;color:var(--green-mid);"></i>
+      </div>
+    </a>
+    {% empty %}
+    <p style="color:var(--text-muted);font-size:0.88rem;">No cows registered. <a href="/admin/livestock/cow/add/">Add cows →</a></p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

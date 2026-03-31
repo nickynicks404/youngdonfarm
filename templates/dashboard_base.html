@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Dashboard{% endblock %} | YDF Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root {
+      --green-dark: #1a4d2e;
+      --green-mid: #2d7a4f;
+      --green-light: #4aad6f;
+      --orange: #e87722;
+      --sidebar-w: 260px;
+      --header-h: 64px;
+      --bg: #f0f4f1;
+      --card-bg: #ffffff;
+      --text: #1e2a1e;
+      --text-muted: #6b7b6b;
+      --border: #e2ebe2;
+      --shadow: 0 2px 12px rgba(26,77,46,0.08);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: var(--sidebar-w); min-height: 100vh;
+      background: var(--green-dark);
+      position: fixed; left: 0; top: 0; bottom: 0; z-index: 100;
+      display: flex; flex-direction: column;
+      transition: transform 0.3s;
+      overflow-y: auto;
+    }
+    .sidebar-header {
+      padding: 1.4rem 1.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .sidebar-brand {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 1rem; font-weight: 700; color: white;
+    }
+    .sidebar-brand-icon {
+      width: 36px; height: 36px; background: var(--orange);
+      border-radius: 9px; display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+    .sidebar-subtitle { font-size: 0.7rem; color: rgba(255,255,255,0.45); margin-top: 2px; }
+
+    .sidebar-section { padding: 1rem 1rem 0.4rem; }
+    .sidebar-section-label { font-size: 0.65rem; font-weight: 700; color: rgba(255,255,255,0.35); letter-spacing: 0.12em; text-transform: uppercase; padding: 0 0.5rem; margin-bottom: 0.4rem; }
+    .sidebar-nav { list-style: none; }
+    .sidebar-nav li a {
+      display: flex; align-items: center; gap: 10px;
+      padding: 0.65rem 0.9rem; border-radius: 9px;
+      color: rgba(255,255,255,0.72); font-size: 0.88rem; font-weight: 500;
+      transition: all 0.15s; text-decoration: none;
+      margin-bottom: 2px;
+    }
+    .sidebar-nav li a:hover, .sidebar-nav li a.active {
+      background: rgba(255,255,255,0.1); color: white;
+    }
+    .sidebar-nav li a.active { background: var(--orange); color: white; }
+    .sidebar-nav li a i { width: 18px; font-size: 0.9rem; opacity: 0.85; }
+    .sidebar-nav li a .badge-count {
+      margin-left: auto; background: var(--orange);
+      color: white; font-size: 0.65rem; font-weight: 700;
+      padding: 2px 7px; border-radius: 10px;
+    }
+
+    .sidebar-footer {
+      margin-top: auto; padding: 1rem 1.5rem;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .sidebar-footer a {
+      display: flex; align-items: center; gap: 8px;
+      color: rgba(255,255,255,0.6); font-size: 0.83rem;
+      text-decoration: none; transition: color 0.15s;
+    }
+    .sidebar-footer a:hover { color: white; }
+
+    /* MAIN */
+    .main-wrapper { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* TOPBAR */
+    .topbar {
+      height: var(--header-h); background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 1.8rem; position: sticky; top: 0; z-index: 50;
+      box-shadow: var(--shadow);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .topbar-title { font-size: 1rem; font-weight: 600; color: var(--text); }
+    .topbar-date { font-size: 0.8rem; color: var(--text-muted); }
+    .topbar-right { display: flex; align-items: center; gap: 1rem; }
+    .topbar-btn {
+      width: 36px; height: 36px; border-radius: 9px;
+      border: 1px solid var(--border); background: transparent;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-muted); cursor: pointer; font-size: 0.9rem;
+      transition: all 0.15s; text-decoration: none;
+    }
+    .topbar-btn:hover { background: var(--bg); color: var(--green-mid); }
+    .topbar-user {
+      display: flex; align-items: center; gap: 8px;
+      padding: 0.3rem 0.7rem; border-radius: 20px;
+      background: var(--bg); cursor: pointer;
+    }
+    .topbar-avatar {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: var(--green-mid);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 700; color: white;
+    }
+    .topbar-username { font-size: 0.83rem; font-weight: 600; }
+
+    /* CONTENT */
+    .main-content { padding: 1.8rem; flex: 1; }
+
+    /* MESSAGES */
+    .dash-alert {
+      padding: 0.9rem 1.2rem; border-radius: 10px;
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 1rem; font-size: 0.88rem; font-weight: 500;
+    }
+    .dash-alert-success { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+
+    /* PAGE HEADER */
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem; }
+    .page-header h1 { font-size: 1.4rem; font-weight: 700; color: var(--text); }
+    .page-header p { font-size: 0.85rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* STAT CARDS */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .stat-card {
+      background: var(--card-bg); border-radius: 14px; padding: 1.3rem;
+      border: 1px solid var(--border); box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 0.8rem;
+    }
+    .stat-card-header { display: flex; align-items: center; justify-content: space-between; }
+    .stat-card-icon {
+      width: 42px; height: 42px; border-radius: 11px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+    }
+    .stat-card-icon.green { background: rgba(45,122,79,0.12); color: var(--green-mid); }
+    .stat-card-icon.orange { background: rgba(232,119,34,0.12); color: var(--orange); }
+    .stat-card-icon.blue { background: rgba(59,130,246,0.12); color: #3b82f6; }
+    .stat-card-icon.red { background: rgba(239,68,68,0.12); color: #ef4444; }
+    .stat-card-icon.purple { background: rgba(139,92,246,0.12); color: #8b5cf6; }
+    .stat-change { font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 10px; }
+    .stat-change.up { background: #d1fae5; color: #065f46; }
+    .stat-change.down { background: #fee2e2; color: #991b1b; }
+    .stat-value { font-size: 1.7rem; font-weight: 700; color: var(--text); line-height: 1; }
+    .stat-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 500; }
+
+    /* CONTENT GRID */
+    .content-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; }
+
+    /* PANEL */
+    .panel {
+      background: var(--card-bg); border-radius: 14px;
+      border: 1px solid var(--border); box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .panel-header {
+      padding: 1.1rem 1.4rem; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .panel-title { font-size: 0.9rem; font-weight: 700; color: var(--text); }
+    .panel-body { padding: 1.2rem 1.4rem; }
+
+    /* TABLE */
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); padding: 0.6rem 0.8rem; text-align: left; border-bottom: 1px solid var(--border); }
+    .data-table td { font-size: 0.85rem; padding: 0.75rem 0.8rem; border-bottom: 1px solid #f0f4f0; color: var(--text); }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: var(--bg); }
+
+    /* BADGES */
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; }
+    .badge-green { background: #d1fae5; color: #065f46; }
+    .badge-orange { background: #fff3e0; color: #e65100; }
+    .badge-red { background: #fee2e2; color: #991b1b; }
+    .badge-blue { background: #e0f2fe; color: #0369a1; }
+    .badge-gray { background: #f3f4f6; color: #6b7280; }
+
+    /* FORM */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-grid.full { grid-template-columns: 1fr; }
+    .form-group { display: flex; flex-direction: column; gap: 0.35rem; }
+    label { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+    .form-control {
+      padding: 0.65rem 0.9rem; border: 1.5px solid var(--border);
+      border-radius: 9px; font-size: 0.88rem; font-family: inherit;
+      background: white; color: var(--text); transition: border-color 0.15s;
+    }
+    .form-control:focus { outline: none; border-color: var(--green-mid); box-shadow: 0 0 0 3px rgba(45,122,79,0.1); }
+    select.form-control { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 2rem; }
+
+    /* BUTTONS */
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 0.6rem 1.3rem; border-radius: 9px; font-size: 0.85rem; font-weight: 600; cursor: pointer; border: none; transition: all 0.15s; text-decoration: none; }
+    .btn-primary { background: var(--green-mid); color: white; }
+    .btn-primary:hover { background: var(--green-dark); }
+    .btn-orange { background: var(--orange); color: white; }
+    .btn-orange:hover { background: #c96018; }
+    .btn-outline { background: transparent; color: var(--green-mid); border: 1.5px solid var(--green-mid); }
+    .btn-outline:hover { background: var(--green-mid); color: white; }
+    .btn-ghost { background: var(--bg); color: var(--text-muted); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--border); }
+    .btn-sm { padding: 0.4rem 0.9rem; font-size: 0.78rem; }
+
+    /* MOBILE */
+    .mobile-toggle { display: none; background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text); }
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-wrapper { margin-left: 0; }
+      .mobile-toggle { display: block; }
+      .content-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .stats-grid { grid-template-columns: 1fr; }
+      .main-content { padding: 1rem; }
+    }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-icon">🐄</div>
+        <div>
+          <div>Young Don Farm</div>
+          <div class="sidebar-subtitle">Management System</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Overview</div>
+      <ul class="sidebar-nav">
+        <li><a href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}class="active"{% endif %}><i class="fas fa-th-large"></i> Dashboard</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Livestock</div>
+      <ul class="sidebar-nav">
+        <li><a href="{% url 'livestock_cow_list' %}"><i class="fas fa-cow"></i> All Cows</a></li>
+        <li><a href="{% url 'milk_dashboard' %}"><i class="fas fa-tint"></i> Milk Records</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">People</div>
+      <ul class="sidebar-nav">
+        <li><a href="{% url 'worker_list' %}"><i class="fas fa-users"></i> Workers</a></li>
+        <li><a href="{% url 'mark_attendance' %}"><i class="fas fa-clipboard-check"></i> Attendance</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Finance & Stock</div>
+      <ul class="sidebar-nav">
+        <li><a href="{% url 'expense_list' %}"><i class="fas fa-receipt"></i> Expenses</a></li>
+        <li><a href="{% url 'expense_create' %}"><i class="fas fa-plus-circle"></i> Add Expense</a></li>
+        <li><a href="{% url 'inventory_list' %}"><i class="fas fa-boxes"></i> Inventory</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Operations</div>
+      <ul class="sidebar-nav">
+        <li><a href="{% url 'task_list' %}"><i class="fas fa-tasks"></i> Tasks</a></li>
+        <li><a href="{% url 'add_task' %}"><i class="fas fa-plus"></i> Add Task</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Business</div>
+      <ul class="sidebar-nav">
+        <li><a href="{% url 'home' %}" target="_blank"><i class="fas fa-globe"></i> Public Website</a></li>
+        <li><a href="{% url 'booking_create' %}" target="_blank"><i class="fas fa-calendar"></i> Bookings</a></li>
+        <li><a href="/admin/" target="_blank"><i class="fas fa-cog"></i> Admin Panel</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-footer">
+      <a href="/admin/logout/"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">
+          <i class="fas fa-bars"></i>
+        </button>
+        <div>
+          <div class="topbar-title">{% block page_title %}Dashboard{% endblock %}</div>
+          <div class="topbar-date" id="topbarDate"></div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <a href="{% url 'home' %}" class="topbar-btn" title="View Website" target="_blank"><i class="fas fa-external-link-alt"></i></a>
+        <a href="{% url 'booking_create' %}" class="topbar-btn" title="New Booking"><i class="fas fa-plus"></i></a>
+        <div class="topbar-user">
+          <div class="topbar-avatar">{{ user.username|first|upper }}</div>
+          <span class="topbar-username">{{ user.username }}</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      {% if messages %}
+        {% for message in messages %}
+        <div class="dash-alert dash-alert-success"><i class="fas fa-check-circle"></i> {{ message }}</div>
+        {% endfor %}
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <script>
+    const d = new Date();
+    document.getElementById('topbarDate').textContent = d.toLocaleDateString('en-KE', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

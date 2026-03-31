@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block title %}About Us{% endblock %}
+{% block extra_css %}
+<style>
+  .about-section { max-width: 1200px; margin: 0 auto; padding: 4rem 2rem; }
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+  .about-visual {
+    background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+    border-radius: 24px; padding: 3rem; color: white; text-align: center;
+  }
+  .about-visual .big-icon { font-size: 5rem; margin-bottom: 1rem; }
+  .about-visual h3 { font-family: 'Playfair Display', serif; font-size: 1.6rem; margin-bottom: 0.5rem; }
+  .about-visual p { opacity: 0.85; line-height: 1.7; }
+  .about-content h2 { font-family: 'Playfair Display', serif; font-size: 2.2rem; color: var(--green-dark); margin-bottom: 1rem; }
+  .about-content p { color: var(--gray-600); line-height: 1.8; margin-bottom: 1rem; }
+  .about-values { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2rem; }
+  .value-item { background: white; border-radius: 14px; padding: 1.2rem; border-left: 4px solid var(--green-mid); }
+  .value-item h4 { color: var(--green-dark); font-size: 0.9rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .value-item p { font-size: 0.83rem; color: var(--gray-600); margin: 0; }
+  .services-icons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 3rem; text-align: center; }
+  .service-icon-item { padding: 1.5rem 1rem; background: white; border-radius: 16px; box-shadow: var(--shadow); }
+  .service-icon-item .icon { font-size: 2rem; margin-bottom: 0.6rem; }
+  .service-icon-item h4 { color: var(--green-dark); font-size: 0.88rem; font-weight: 700; }
+  @media (max-width: 768px) {
+    .about-grid { grid-template-columns: 1fr; }
+    .about-values { grid-template-columns: 1fr; }
+    .services-icons { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <h1>About Young Don Farm</h1>
+  <p>Our story, mission, and values</p>
+  <div class="breadcrumb"><a href="{% url 'home' %}">Home</a> / <span>About</span></div>
+</section>
+
+<div class="about-section">
+  <div class="about-grid">
+    <div class="about-visual">
+      <div class="big-icon">🐄</div>
+      <h3>Young Don Farm</h3>
+      <p>Based in Githunguri, Kiambu County — the heart of Kenya's dairy farming belt. We've been empowering farmers across the country since our founding.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:2rem;">
+        <div style="background:rgba(255,255,255,0.1);border-radius:12px;padding:1rem;">
+          <div style="font-size:1.8rem;font-weight:700;">500+</div>
+          <div style="font-size:0.78rem;opacity:0.8;">Cows Sold</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.1);border-radius:12px;padding:1rem;">
+          <div style="font-size:1.8rem;font-weight:700;">1,200+</div>
+          <div style="font-size:0.78rem;opacity:0.8;">Farmers Trained</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.1);border-radius:12px;padding:1rem;">
+          <div style="font-size:1.8rem;font-weight:700;">10+</div>
+          <div style="font-size:0.78rem;opacity:0.8;">Years Experience</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.1);border-radius:12px;padding:1rem;">
+          <div style="font-size:1.8rem;font-weight:700;">47</div>
+          <div style="font-size:0.78rem;opacity:0.8;">Counties Reached</div>
+        </div>
+      </div>
+    </div>
+    <div class="about-content">
+      <div class="section-badge">Our Story</div>
+      <h2>Passionate About Dairy Farming</h2>
+      <p>Young Don Farm was founded with a simple but powerful mission: to make quality dairy farming accessible to every Kenyan farmer. We believe that with the right knowledge, the right cows, and the right infrastructure, any farmer can build a profitable dairy enterprise.</p>
+      <p>Located in Githunguri, Kiambu — Kenya's premier dairy region — we have hands-on experience in everything from selecting high-yielding breeds to constructing efficient cowsheds. Our TikTok and YouTube channels (@youngdon) have become go-to resources for thousands of farmers seeking practical farming knowledge.</p>
+      <p>Whether you're just starting out or looking to scale up, we're here to walk the journey with you.</p>
+      <div class="about-values">
+        <div class="value-item">
+          <h4>🎯 Quality First</h4>
+          <p>Every cow we sell is health-checked and from proven high-producing bloodlines.</p>
+        </div>
+        <div class="value-item">
+          <h4>🤝 Farmer Support</h4>
+          <p>We don't just sell — we guide you through every step of setting up your farm.</p>
+        </div>
+        <div class="value-item">
+          <h4>📚 Knowledge Sharing</h4>
+          <p>Through trainings, podcasts, and farm visits, we spread farming knowledge widely.</p>
+        </div>
+        <div class="value-item">
+          <h4>🌱 Sustainable Farming</h4>
+          <p>We promote farming practices that are productive, humane, and sustainable.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center;margin:4rem 0 2rem;">
+    <div class="section-badge">What We Do</div>
+    <h2 class="section-title">Our Services</h2>
+  </div>
+  <div class="services-icons">
+    <div class="service-icon-item"><div class="icon">🎓</div><h4>Farm Trainings</h4></div>
+    <div class="service-icon-item"><div class="icon">👁️</div><h4>Farm Visits</h4></div>
+    <div class="service-icon-item"><div class="icon">🏗️</div><h4>Cowshed Construction</h4></div>
+    <div class="service-icon-item"><div class="icon">🐄</div><h4>Quality Cows</h4></div>
+    <div class="service-icon-item"><div class="icon">🎙️</div><h4>Farm Podcasts</h4></div>
+    <div class="service-icon-item"><div class="icon">💬</div><h4>Consultation</h4></div>
+  </div>
+
+  <div style="background:linear-gradient(135deg,var(--green-dark),var(--green-mid));border-radius:24px;padding:3rem;text-align:center;margin-top:4rem;color:white;">
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.8rem;margin-bottom:0.8rem;">Ready to Work With Us?</h3>
+    <p style="opacity:0.85;margin-bottom:2rem;max-width:500px;margin-left:auto;margin-right:auto;">Book a farm visit, attend a training, or simply call us to discuss your farming goals.</p>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+      <a href="{% url 'booking_create' %}" class="btn btn-orange btn-lg"><i class="fas fa-calendar-check"></i> Book Now</a>
+      <a href="{% url 'contact' %}" class="btn btn-white btn-lg"><i class="fas fa-envelope"></i> Contact Us</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

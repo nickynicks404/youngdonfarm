@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Farm Gallery{% endblock %}
+{% block extra_css %}
+<style>
+  .gallery-wrap { max-width: 1200px; margin: 0 auto; padding: 3rem 2rem 6rem; }
+  .gallery-grid { columns: 3 280px; gap: 1.2rem; }
+  .gallery-item { break-inside: avoid; margin-bottom: 1.2rem; border-radius: 14px; overflow: hidden; cursor: pointer; transition: transform 0.2s; }
+  .gallery-item:hover { transform: scale(1.02); }
+  .gallery-item img { width: 100%; display: block; }
+  .gallery-placeholder { height: 220px; background: linear-gradient(135deg, #e8f5e9, #c8e6c9); display: flex; align-items: center; justify-content: center; font-size: 4rem; }
+  .lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 9999; align-items: center; justify-content: center; }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 90vw; max-height: 90vh; border-radius: 12px; }
+  .lightbox-close { position: absolute; top: 20px; right: 28px; color: white; font-size: 2rem; cursor: pointer; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <h1>Farm Gallery</h1>
+  <p>A visual tour of Young Don Farm — our cows, facilities, and trainings.</p>
+  <div class="breadcrumb"><a href="{% url 'home' %}">Home</a> / <span>Gallery</span></div>
+</section>
+
+<div class="gallery-wrap">
+  <div class="gallery-grid">
+    {% for img in images %}
+    <div class="gallery-item" onclick="openLightbox('{{ img.image.url }}')">
+      <img src="{{ img.image.url }}" alt="{{ img.title }}">
+    </div>
+    {% empty %}
+    {% for emoji in "🐄🏗️🎓👨‍🌾🥛🐄🏡🌿" %}
+    <div class="gallery-item">
+      <div class="gallery-placeholder">{{ emoji }}</div>
+    </div>
+    {% endfor %}
+    {% endfor %}
+  </div>
+  <div style="text-align:center;margin-top:3rem;color:var(--gray-600);">
+    <p>Follow us on social media for daily farm content:</p>
+    <div style="display:flex;gap:1rem;justify-content:center;margin-top:1rem;flex-wrap:wrap;">
+      <a href="https://youtube.com/@youngdon" target="_blank" class="btn btn-outline"><i class="fab fa-youtube"></i> YouTube</a>
+      <a href="https://tiktok.com/@ngitau" target="_blank" class="btn btn-outline"><i class="fab fa-tiktok"></i> TikTok @ngitau</a>
+      <a href="https://instagram.com/youngdon" target="_blank" class="btn btn-outline"><i class="fab fa-instagram"></i> Instagram</a>
+    </div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <span class="lightbox-close">&times;</span>
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+  function openLightbox(src) {
+    document.getElementById('lightbox-img').src = src;
+    document.getElementById('lightbox').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+</script>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Livestock{% endblock %}
+{% block page_title %}Livestock Register{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>All Cows</h1>
+    <p>{{ cows|length }} cow{{ cows|length|pluralize }} currently on the farm</p>
+  </div>
+  <div style="display:flex;gap:0.7rem;flex-wrap:wrap;">
+    <a href="/admin/livestock/cow/add/" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Add Cow</a>
+    <a href="{% url 'milk_dashboard' %}" class="btn btn-ghost btn-sm"><i class="fas fa-tint"></i> Milk Records</a>
+  </div>
+</div>
+
+<!-- FILTER BAR -->
+<div class="panel" style="margin-bottom:1.2rem;">
+  <div class="panel-body" style="padding:1rem 1.4rem;">
+    <form method="get" style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-end;">
+      <div>
+        <label style="font-size:0.75rem;font-weight:600;color:var(--text-muted);">Health Status</label>
+        <select name="health" class="form-control" style="height:38px;min-width:150px;">
+          <option value="">All Statuses</option>
+          <option value="healthy" {% if request.GET.health == 'healthy' %}selected{% endif %}>Healthy</option>
+          <option value="sick" {% if request.GET.health == 'sick' %}selected{% endif %}>Sick</option>
+          <option value="pregnant" {% if request.GET.health == 'pregnant' %}selected{% endif %}>Pregnant</option>
+          <option value="treatment" {% if request.GET.health == 'treatment' %}selected{% endif %}>Under Treatment</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:0.75rem;font-weight:600;color:var(--text-muted);">Breed</label>
+        <select name="breed" class="form-control" style="height:38px;min-width:150px;">
+          <option value="">All Breeds</option>
+          {% for b in breeds %}<option value="{{ b.pk }}">{{ b.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm" style="height:38px;"><i class="fas fa-filter"></i> Filter</button>
+      <a href="{% url 'livestock_cow_list' %}" class="btn btn-ghost btn-sm" style="height:38px;">Clear</a>
+    </form>
+  </div>
+</div>
+
+<div class="panel">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Tag #</th>
+        <th>Name/Breed</th>
+        <th>Gender</th>
+        <th>Health Status</th>
+        <th>Milk (today)</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for cow in cows %}
+      <tr>
+        <td><strong>#{{ cow.tag_number }}</strong></td>
+        <td>
+          <div style="font-weight:600;font-size:0.88rem;">{{ cow.name|default:"—" }}</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);">{{ cow.breed }}</div>
+        </td>
+        <td>{{ cow.get_gender_display }}</td>
+        <td>
+          <span class="badge {% if cow.health_status == 'healthy' %}badge-green{% elif cow.health_status == 'sick' %}badge-red{% elif cow.health_status == 'pregnant' %}badge-blue{% else %}badge-orange{% endif %}">
+            {{ cow.get_health_status_display }}
+          </span>
+        </td>
+        <td>
+          {% with r=cow.milk_records.first %}
+          {% if r %}{{ r.total_liters }}L{% else %}<span style="color:var(--text-muted);">—</span>{% endif %}
+          {% endwith %}
+        </td>
+        <td>
+          <div style="display:flex;gap:0.4rem;">
+            <a href="{% url 'livestock_cow_detail' cow.pk %}" class="btn btn-ghost btn-sm"><i class="fas fa-eye"></i></a>
+            <a href="{% url 'add_milk_record' cow.pk %}" class="btn btn-primary btn-sm"><i class="fas fa-tint"></i> Milk</a>
+            <a href="/admin/livestock/cow/{{ cow.pk }}/change/" class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></a>
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text-muted);">No cows found. <a href="/admin/livestock/cow/add/">Add your first cow →</a></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Book a Service{% endblock %}
+{% block extra_css %}
+<style>
+  .booking-wrap { max-width: 680px; margin: 0 auto; padding: 3rem 2rem 5rem; }
+  .booking-card { background: white; border-radius: 20px; padding: 2.5rem; box-shadow: 0 8px 40px rgba(26,77,46,0.12); }
+  .booking-header { text-align: center; margin-bottom: 2rem; }
+  .booking-header .icon { font-size: 2.5rem; margin-bottom: 0.8rem; }
+  .booking-header h1 { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--green-dark); margin-bottom: 0.5rem; }
+  .booking-header p { color: var(--gray-600); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .service-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-bottom: 0; }
+  .service-option { display: none; }
+  .service-option + label {
+    display: flex; align-items: center; gap: 10px;
+    padding: 0.9rem 1rem; border-radius: 12px;
+    border: 2px solid var(--gray-300); cursor: pointer;
+    font-size: 0.88rem; font-weight: 600; color: var(--gray-600);
+    transition: all 0.15s;
+  }
+  .service-option:checked + label { border-color: var(--green-mid); background: rgba(45,122,79,0.06); color: var(--green-dark); }
+  .service-option + label i { font-size: 1.1rem; color: var(--green-mid); }
+  .submit-section { margin-top: 1.5rem; text-align: center; }
+  .submit-section .btn { width: 100%; justify-content: center; font-size: 1rem; padding: 1rem; }
+  @media (max-width: 600px) { .form-row, .service-picker { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <h1>Book a Service</h1>
+  <p>Fill in the form and we'll confirm via phone call or WhatsApp.</p>
+  <div class="breadcrumb"><a href="{% url 'home' %}">Home</a> / <span>Book Now</span></div>
+</section>
+
+<div class="booking-wrap">
+  <div class="booking-card">
+    <div class="booking-header">
+      <div class="icon">📅</div>
+      <h1>Make a Booking</h1>
+      <p>We'll confirm your booking within 24 hours via phone.</p>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group" style="margin-bottom:1.5rem;">
+        <label class="form-label">Select Service *</label>
+        <div class="service-picker">
+          <input type="radio" name="service" id="s_training" value="training" class="service-option" {% if service_pre == 'training' %}checked{% endif %}>
+          <label for="s_training"><i class="fas fa-graduation-cap"></i> Farm Training</label>
+          <input type="radio" name="service" id="s_visit" value="visit" class="service-option" {% if service_pre == 'visit' %}checked{% endif %}>
+          <label for="s_visit"><i class="fas fa-eye"></i> Farm Visit</label>
+          <input type="radio" name="service" id="s_construction" value="construction" class="service-option" {% if service_pre == 'construction' %}checked{% endif %}>
+          <label for="s_construction"><i class="fas fa-hammer"></i> Cowshed Construction</label>
+          <input type="radio" name="service" id="s_consultation" value="consultation" class="service-option" {% if not service_pre %}checked{% endif %}>
+          <label for="s_consultation"><i class="fas fa-comments"></i> Consultation</label>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Full Name *</label>
+          <input type="text" name="name" class="form-control" required placeholder="Your full name">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number *</label>
+          <input type="tel" name="phone" class="form-control" required placeholder="07XX XXX XXX">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Email (Optional)</label>
+          <input type="email" name="email" class="form-control" placeholder="your@email.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Preferred Date *</label>
+          <input type="date" name="preferred_date" class="form-control" required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Number of People</label>
+          <input type="number" name="number_of_people" class="form-control" value="1" min="1" max="100">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Special Requests</label>
+          <input type="text" name="notes" class="form-control" placeholder="Any special requirements...">
+        </div>
+      </div>
+
+      <div class="submit-section">
+        <button type="submit" class="btn btn-primary btn-lg">
+          <i class="fas fa-paper-plane"></i> Submit Booking Request
+        </button>
+        <p style="margin-top:0.8rem;font-size:0.82rem;color:var(--gray-600);">
+          Or reach us directly: <a href="tel:{{ FARM_PHONE }}" style="color:var(--green-mid);font-weight:600;">{{ FARM_PHONE }}</a>
+          &nbsp;|&nbsp;
+          <a href="https://wa.me/{{ FARM_WHATSAPP }}" target="_blank" style="color:#25d366;font-weight:600;"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+        </p>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

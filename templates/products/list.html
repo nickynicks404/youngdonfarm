@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %}Buy Cows{% endblock %}
+{% block extra_css %}
+<style>
+  .filter-bar { background: white; padding: 1.5rem 2rem; border-bottom: 1px solid #eee; position: sticky; top: 68px; z-index: 50; }
+  .filter-form { max-width: 1200px; margin: 0 auto; display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end; }
+  .filter-group { display: flex; flex-direction: column; gap: 4px; min-width: 160px; flex: 1; }
+  .filter-group label { font-size: 0.75rem; font-weight: 600; color: var(--gray-600); text-transform: uppercase; letter-spacing: 0.06em; }
+  .products-main { max-width: 1200px; margin: 0 auto; padding: 2.5rem 2rem 5rem; }
+  .cows-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1.8rem; }
+  .cow-card { background: white; border-radius: 18px; overflow: hidden; box-shadow: 0 4px 24px rgba(26,77,46,0.08); transition: all 0.25s; }
+  .cow-card:hover { transform: translateY(-5px); box-shadow: 0 12px 40px rgba(26,77,46,0.15); }
+  .cow-img { height: 220px; background: linear-gradient(135deg, #e8f5e9, #c8e6c9); display: flex; align-items: center; justify-content: center; font-size: 4rem; position: relative; overflow: hidden; }
+  .cow-img img { width: 100%; height: 100%; object-fit: cover; }
+  .cow-status-badge { position: absolute; top: 12px; left: 12px; }
+  .cow-body { padding: 1.4rem; }
+  .cow-tag { font-size: 0.7rem; color: var(--green-mid); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; }
+  .cow-title { font-size: 1.05rem; font-weight: 700; color: var(--green-dark); margin: 0.3rem 0 0.8rem; }
+  .cow-specs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 1rem; }
+  .cow-spec { display: flex; align-items: center; gap: 5px; font-size: 0.8rem; color: var(--gray-600); }
+  .cow-spec i { color: var(--green-mid); width: 14px; }
+  .cow-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: 1px solid #f0f0f0; }
+  .cow-price { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; color: var(--green-dark); }
+  .cow-price small { font-size: 0.7rem; color: var(--gray-600); font-family: 'DM Sans', sans-serif; font-weight: 400; }
+  .results-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+  .results-count { font-size: 0.88rem; color: var(--gray-600); }
+  .empty-state { text-align: center; padding: 4rem 2rem; color: var(--gray-600); }
+  .empty-state .icon { font-size: 3rem; margin-bottom: 1rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <h1>Quality Cows For Sale</h1>
+  <p>Healthy, vaccinated dairy cows from Young Don Farm — ready for your farm.</p>
+  <div class="breadcrumb"><a href="{% url 'home' %}">Home</a> / <span>Buy Cows</span></div>
+</section>
+
+<div class="filter-bar">
+  <form class="filter-form" method="get">
+    <div class="filter-group">
+      <label>Breed</label>
+      <select name="breed" class="form-control form-select" style="height:42px;">
+        <option value="">All Breeds</option>
+        {% for b in breeds %}<option value="{{ b.pk }}" {% if breed_filter == b.pk|stringformat:'s' %}selected{% endif %}>{{ b.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Min Price (KES)</label>
+      <input type="number" name="min_price" class="form-control" placeholder="e.g. 80000" value="{{ min_price|default:'' }}" style="height:42px;">
+    </div>
+    <div class="filter-group">
+      <label>Max Price (KES)</label>
+      <input type="number" name="max_price" class="form-control" placeholder="e.g. 200000" value="{{ max_price|default:'' }}" style="height:42px;">
+    </div>
+    <div class="filter-group">
+      <label>Min Milk (L/day)</label>
+      <input type="number" name="min_milk" class="form-control" placeholder="e.g. 15" value="{{ min_milk|default:'' }}" style="height:42px;">
+    </div>
+    <button type="submit" class="btn btn-primary" style="height:42px;">
+      <i class="fas fa-filter"></i> Filter
+    </button>
+    <a href="{% url 'cow_list' %}" class="btn btn-outline" style="height:42px;">Clear</a>
+  </form>
+</div>
+
+<div class="products-main">
+  <div class="results-bar">
+    <div class="results-count">{{ cows|length }} cow{{ cows|length|pluralize }} available</div>
+    <a href="{% url 'booking_create' %}" class="btn btn-orange btn-sm"><i class="fas fa-phone"></i> Enquire About a Cow</a>
+  </div>
+  {% if cows %}
+  <div class="cows-grid">
+    {% for cow in cows %}
+    <div class="cow-card">
+      <div class="cow-img">
+        {% if cow.image %}<img src="{{ cow.image.url }}" alt="Cow {{ cow.tag_number }}">{% else %}🐄{% endif %}
+        <div class="cow-status-badge">
+          <span class="badge {% if cow.status == 'available' %}badge-green{% elif cow.status == 'reserved' %}badge-orange{% else %}badge-gray{% endif %}">
+            {{ cow.get_status_display }}
+          </span>
+        </div>
+      </div>
+      <div class="cow-body">
+        <div class="cow-tag">{{ cow.breed }} · #{{ cow.tag_number }}</div>
+        <div class="cow-title">{% if cow.name %}{{ cow.name }}{% else %}{{ cow.breed }} — {{ cow.get_gender_display }}{% endif %}</div>
+        <div class="cow-specs">
+          <div class="cow-spec"><i class="fas fa-birthday-cake"></i> {{ cow.age_display }}</div>
+          <div class="cow-spec"><i class="fas fa-venus-mars"></i> {{ cow.get_gender_display }}</div>
+          {% if cow.milk_production_liters %}<div class="cow-spec"><i class="fas fa-tint"></i> {{ cow.milk_production_liters }}L/day</div>{% endif %}
+          <div class="cow-spec"><i class="fas fa-heart"></i> {{ cow.health_status }}</div>
+        </div>
+        <div class="cow-footer">
+          <div class="cow-price">KES {{ cow.price|floatformat:0 }}<br><small>Negotiable</small></div>
+          <a href="{% url 'cow_detail' cow.pk %}" class="btn btn-primary btn-sm">View Details</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="icon">🐄</div>
+    <h3 style="color:var(--green-dark);margin-bottom:0.5rem;">No cows match your filters</h3>
+    <p>Try adjusting your search criteria.</p>
+    <a href="{% url 'cow_list' %}" class="btn btn-outline" style="margin-top:1rem;">Clear Filters</a>
+  </div>
+  {% endif %}
+
+  <div style="background:linear-gradient(135deg,var(--green-dark),var(--green-mid));border-radius:20px;padding:2.5rem;text-align:center;margin-top:3rem;color:white;">
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.5rem;margin-bottom:0.6rem;">Can't Find What You're Looking For?</h3>
+    <p style="opacity:0.85;margin-bottom:1.5rem;">Call or WhatsApp us — we source specific breeds on request.</p>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+      <a href="tel:{{ FARM_PHONE }}" class="btn btn-white"><i class="fas fa-phone"></i> {{ FARM_PHONE }}</a>
+      <a href="https://wa.me/{{ FARM_WHATSAPP }}" target="_blank" class="btn btn-orange"><i class="fab fa-whatsapp"></i> WhatsApp Us</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

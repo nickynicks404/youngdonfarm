@@ -1,0 +1,42 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Tasks{% endblock %}
+{% block page_title %}Farm Tasks{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div><h1>Farm Tasks</h1></div>
+  <div style="display:flex;gap:0.7rem;flex-wrap:wrap;">
+    <a href="?status=pending" class="btn {% if request.GET.status == 'pending' %}btn-primary{% else %}btn-ghost{% endif %} btn-sm">Pending</a>
+    <a href="?status=in_progress" class="btn {% if request.GET.status == 'in_progress' %}btn-primary{% else %}btn-ghost{% endif %} btn-sm">In Progress</a>
+    <a href="?status=done" class="btn {% if request.GET.status == 'done' %}btn-primary{% else %}btn-ghost{% endif %} btn-sm">Done</a>
+    <a href="{% url 'add_task' %}" class="btn btn-orange btn-sm"><i class="fas fa-plus"></i> Add Task</a>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem;">
+  {% for task in tasks %}
+  <div class="panel" style="border-left:4px solid {% if task.priority == 'urgent' %}#ef4444{% elif task.priority == 'high' %}var(--orange){% elif task.priority == 'medium' %}var(--green-mid){% else %}var(--border){% endif %};">
+    <div class="panel-body">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.6rem;">
+        <h4 style="font-size:0.9rem;font-weight:700;color:var(--text);flex:1;">{{ task.title }}</h4>
+        <span class="badge {% if task.status == 'done' %}badge-green{% elif task.status == 'in_progress' %}badge-blue{% elif task.status == 'pending' %}badge-orange{% else %}badge-gray{% endif %}" style="margin-left:8px;flex-shrink:0;">
+          {{ task.get_status_display }}
+        </span>
+      </div>
+      {% if task.description %}<p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:0.8rem;">{{ task.description|truncatewords:15 }}</p>{% endif %}
+      <div style="display:flex;gap:1rem;font-size:0.75rem;color:var(--text-muted);margin-bottom:0.8rem;flex-wrap:wrap;">
+        {% if task.assigned_to %}<span><i class="fas fa-user" style="color:var(--green-mid);"></i> {{ task.assigned_to }}</span>{% endif %}
+        {% if task.due_date %}<span><i class="fas fa-calendar" style="color:var(--orange);"></i> {{ task.due_date }}</span>{% endif %}
+        <span class="badge {% if task.priority == 'urgent' %}badge-red{% elif task.priority == 'high' %}badge-orange{% else %}badge-gray{% endif %}">{{ task.get_priority_display }}</span>
+      </div>
+      <a href="/admin/farm_operations/task/{{ task.pk }}/change/" class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i> Edit</a>
+    </div>
+  </div>
+  {% empty %}
+  <div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--text-muted);">
+    <div style="font-size:2rem;margin-bottom:0.8rem;">✅</div>
+    <p>No tasks found. <a href="{% url 'add_task' %}">Add one →</a></p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

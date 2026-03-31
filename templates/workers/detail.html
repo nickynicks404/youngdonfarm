@@ -1,0 +1,85 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Worker: {{ worker.full_name }}{% endblock %}
+{% block page_title %}Worker Profile{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ worker.full_name }}</h1>
+    <p>{{ worker.role }} · Joined {{ worker.date_joined }}</p>
+  </div>
+  <div style="display:flex;gap:0.7rem;">
+    <a href="/admin/workers/worker/{{ worker.pk }}/change/" class="btn btn-primary btn-sm"><i class="fas fa-edit"></i> Edit</a>
+    <a href="{% url 'worker_list' %}" class="btn btn-ghost btn-sm"><i class="fas fa-arrow-left"></i> All Workers</a>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:300px 1fr;gap:1.5rem;align-items:start;">
+  <div style="display:flex;flex-direction:column;gap:1.2rem;">
+    <div class="panel">
+      <div class="panel-body" style="text-align:center;">
+        <div style="width:80px;height:80px;border-radius:50%;background:var(--green-mid);display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:700;color:white;margin:0 auto 1rem;">
+          {{ worker.first_name|first }}{{ worker.last_name|first }}
+        </div>
+        <div style="font-size:1.1rem;font-weight:700;">{{ worker.full_name }}</div>
+        <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.6rem;">{{ worker.role }}</div>
+        <span class="badge badge-green">{{ worker.get_status_display }}</span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header"><span class="panel-title">Details</span></div>
+      <div class="panel-body">
+        <div style="display:flex;flex-direction:column;gap:0.7rem;font-size:0.85rem;">
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-muted);">Phone</span><a href="tel:{{ worker.phone }}" style="font-weight:600;color:var(--green-mid);">{{ worker.phone }}</a></div>
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-muted);">ID Number</span><strong>{{ worker.id_number }}</strong></div>
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-muted);">Salary</span><strong style="color:var(--orange);">KES {{ worker.salary|floatformat:0 }}/mo</strong></div>
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-muted);">Joined</span><strong>{{ worker.date_joined }}</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:1.2rem;">
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title"><i class="fas fa-clipboard-check" style="color:var(--green-mid)"></i> Recent Attendance</span>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>Date</th><th>Status</th><th>Time In</th><th>Time Out</th></tr></thead>
+        <tbody>
+          {% for a in attendance %}
+          <tr>
+            <td>{{ a.date }}</td>
+            <td><span class="badge {% if a.status == 'present' %}badge-green{% elif a.status == 'absent' %}badge-red{% else %}badge-orange{% endif %}">{{ a.get_status_display }}</span></td>
+            <td>{{ a.time_in|default:"—" }}</td>
+            <td>{{ a.time_out|default:"—" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" style="text-align:center;padding:1.5rem;color:var(--text-muted);">No attendance records yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title"><i class="fas fa-money-bill" style="color:var(--orange)"></i> Payroll History</span>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>Month</th><th>Year</th><th>Base Salary</th><th>Net Salary</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for p in payroll %}
+          <tr>
+            <td>{{ p.month }}</td><td>{{ p.year }}</td>
+            <td>KES {{ p.base_salary|floatformat:0 }}</td>
+            <td><strong>KES {{ p.net_salary|floatformat:0 }}</strong></td>
+            <td><span class="badge {% if p.is_paid %}badge-green{% else %}badge-orange{% endif %}">{% if p.is_paid %}Paid{% else %}Pending{% endif %}</span></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" style="text-align:center;padding:1.5rem;color:var(--text-muted);">No payroll records yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

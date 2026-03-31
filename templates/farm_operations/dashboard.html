@@ -1,0 +1,267 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Farm Dashboard{% endblock %}
+{% block extra_css %}
+<style>
+.milk-bar-wrap { display: flex; align-items: flex-end; gap: 8px; height: 100px; padding: 0 4px; }
+.milk-bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.milk-bar {
+  width: 100%; background: linear-gradient(180deg, var(--green-light), var(--green-mid));
+  border-radius: 4px 4px 0 0; min-height: 4px;
+  transition: height 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.milk-bar-label { font-size: 0.65rem; color: var(--text-muted); }
+.milk-bar-val { font-size: 0.7rem; font-weight: 600; color: var(--green-mid); }
+.quick-actions { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.8rem; margin-bottom: 1.5rem; }
+.quick-action {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 12px; padding: 1rem; text-align: center;
+  text-decoration: none; color: var(--text); transition: all 0.15s;
+  display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+}
+.quick-action:hover { background: var(--green-dark); color: white; transform: translateY(-2px); box-shadow: 0 4px 16px rgba(26,77,46,0.2); }
+.quick-action-icon { font-size: 1.4rem; }
+.quick-action-label { font-size: 0.78rem; font-weight: 600; }
+.health-ring { display: flex; align-items: center; gap: 1.2rem; margin-bottom: 0.8rem; }
+.ring-item { display: flex; align-items: center; gap: 6px; font-size: 0.82rem; }
+.ring-dot { width: 10px; height: 10px; border-radius: 50%; }
+.booking-row { display: flex; align-items: center; justify-content: space-between; padding: 0.7rem 0; border-bottom: 1px solid var(--border); }
+.booking-row:last-child { border-bottom: none; }
+.booking-info h4 { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+.booking-info p { font-size: 0.75rem; color: var(--text-muted); }
+.alert-item { display: flex; align-items: center; gap: 10px; padding: 0.7rem; border-radius: 9px; background: #fff8f0; border: 1px solid #ffe4c4; margin-bottom: 0.6rem; font-size: 0.82rem; }
+.alert-item i { color: var(--orange); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Good {% now "H" as hr %}{% if hr < "12" %}Morning{% elif hr < "17" %}Afternoon{% else %}Evening{% endif %}, {{ user.first_name|default:user.username }} 👋</h1>
+    <p>Here's what's happening on the farm today.</p>
+  </div>
+  <div style="display:flex;gap:0.7rem;flex-wrap:wrap;">
+    <a href="{% url 'add_task' %}" class="btn btn-ghost btn-sm"><i class="fas fa-plus"></i> Add Task</a>
+    <a href="{% url 'expense_create' %}" class="btn btn-orange btn-sm"><i class="fas fa-receipt"></i> Record Expense</a>
+  </div>
+</div>
+
+<!-- QUICK ACTIONS -->
+<div class="quick-actions">
+  <a href="{% url 'livestock_cow_list' %}" class="quick-action">
+    <div class="quick-action-icon">🐄</div>
+    <div class="quick-action-label">View Cows</div>
+  </a>
+  <a href="{% url 'milk_dashboard' %}" class="quick-action">
+    <div class="quick-action-icon">🥛</div>
+    <div class="quick-action-label">Milk Records</div>
+  </a>
+  <a href="{% url 'mark_attendance' %}" class="quick-action">
+    <div class="quick-action-icon">✅</div>
+    <div class="quick-action-label">Attendance</div>
+  </a>
+  <a href="{% url 'expense_create' %}" class="quick-action">
+    <div class="quick-action-icon">💸</div>
+    <div class="quick-action-label">Add Expense</div>
+  </a>
+  <a href="{% url 'inventory_list' %}" class="quick-action">
+    <div class="quick-action-icon">📦</div>
+    <div class="quick-action-label">Inventory</div>
+  </a>
+  <a href="{% url 'task_list' %}" class="quick-action">
+    <div class="quick-action-icon">📋</div>
+    <div class="quick-action-label">Tasks</div>
+  </a>
+</div>
+
+<!-- STAT CARDS -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-card-header">
+      <div class="stat-card-icon green"><i class="fas fa-cow"></i></div>
+      <span class="stat-change up">{{ healthy_cows }} healthy</span>
+    </div>
+    <div class="stat-value">{{ total_cows }}</div>
+    <div class="stat-label">Total Cows</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card-header">
+      <div class="stat-card-icon blue"><i class="fas fa-tint"></i></div>
+      <span class="stat-change up">Today</span>
+    </div>
+    <div class="stat-value">{{ today_milk|floatformat:0 }}L</div>
+    <div class="stat-label">Milk Today</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card-header">
+      <div class="stat-card-icon green"><i class="fas fa-tint"></i></div>
+      <span class="stat-change up">This month</span>
+    </div>
+    <div class="stat-value">{{ month_milk|floatformat:0 }}L</div>
+    <div class="stat-label">Monthly Milk</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card-header">
+      <div class="stat-card-icon orange"><i class="fas fa-users"></i></div>
+      <span class="stat-change {% if present_today > 0 %}up{% else %}down{% endif %}">{{ present_today }} present</span>
+    </div>
+    <div class="stat-value">{{ total_workers }}</div>
+    <div class="stat-label">Workers</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card-header">
+      <div class="stat-card-icon red"><i class="fas fa-receipt"></i></div>
+    </div>
+    <div class="stat-value">{{ month_expenses|floatformat:0 }}</div>
+    <div class="stat-label">Expenses (KES) This Month</div>
+  </div>
+  {% if sick_cows > 0 %}
+  <div class="stat-card" style="border-color:#fca5a5;">
+    <div class="stat-card-header">
+      <div class="stat-card-icon red"><i class="fas fa-heart-broken"></i></div>
+      <span class="stat-change down">Needs attention</span>
+    </div>
+    <div class="stat-value">{{ sick_cows }}</div>
+    <div class="stat-label">Sick Cows</div>
+  </div>
+  {% endif %}
+  {% if low_stock_count > 0 %}
+  <div class="stat-card" style="border-color:#fcd34d;">
+    <div class="stat-card-header">
+      <div class="stat-card-icon orange"><i class="fas fa-exclamation-triangle"></i></div>
+      <span class="stat-change down">Low stock</span>
+    </div>
+    <div class="stat-value">{{ low_stock_count }}</div>
+    <div class="stat-label">Items Need Reorder</div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- CONTENT GRID -->
+<div class="content-grid">
+  <div style="display:flex;flex-direction:column;gap:1.2rem;">
+
+    <!-- MILK TREND CHART -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title"><i class="fas fa-chart-bar" style="color:var(--green-mid)"></i> 7-Day Milk Trend</span>
+        <a href="{% url 'milk_dashboard' %}" class="btn btn-ghost btn-sm">Full Report</a>
+      </div>
+      <div class="panel-body">
+        <div class="milk-bar-wrap" id="milkChart">
+          {% for d in milk_trend %}
+          <div class="milk-bar-col">
+            <div class="milk-bar-val">{{ d.total|floatformat:0 }}L</div>
+            <div class="milk-bar" style="height:{% if d.total > 0 %}{{ d.total|floatformat:0 }}px{% else %}4px{% endif %}" data-val="{{ d.total }}"></div>
+            <div class="milk-bar-label">{{ d.date }}</div>
+          </div>
+          {% empty %}
+          <p style="color:var(--text-muted);font-size:0.85rem;">No milk records in the last 7 days. <a href="{% url 'milk_dashboard' %}">Add records →</a></p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- RECENT BOOKINGS -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title"><i class="fas fa-calendar-check" style="color:var(--orange)"></i> Pending Bookings</span>
+        <a href="/admin/bookings/booking/" class="btn btn-ghost btn-sm">View All</a>
+      </div>
+      <div class="panel-body" style="padding:0.5rem 1.4rem;">
+        {% for b in recent_bookings %}
+        <div class="booking-row">
+          <div class="booking-info">
+            <h4>{{ b.name }}</h4>
+            <p>{{ b.get_service_display }} — {{ b.preferred_date }}</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="badge badge-orange">Pending</span>
+            <a href="tel:{{ b.phone }}" class="btn btn-ghost btn-sm"><i class="fas fa-phone"></i></a>
+          </div>
+        </div>
+        {% empty %}
+        <p style="color:var(--text-muted);font-size:0.85rem;padding:0.8rem 0;">No pending bookings. <a href="{% url 'booking_create' %}">Create one →</a></p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <div style="display:flex;flex-direction:column;gap:1.2rem;">
+
+    <!-- PENDING TASKS -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title"><i class="fas fa-tasks" style="color:var(--green-mid)"></i> Open Tasks</span>
+        <a href="{% url 'add_task' %}" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Add</a>
+      </div>
+      <div class="panel-body" style="padding:0.5rem 1.4rem;">
+        {% for task in pending_tasks %}
+        <div class="booking-row">
+          <div class="booking-info">
+            <h4>{{ task.title }}</h4>
+            <p>{{ task.assigned_to|default:"Unassigned" }}{% if task.due_date %} · Due {{ task.due_date }}{% endif %}</p>
+          </div>
+          <span class="badge {% if task.priority == 'urgent' %}badge-red{% elif task.priority == 'high' %}badge-orange{% else %}badge-blue{% endif %}">
+            {{ task.get_priority_display }}
+          </span>
+        </div>
+        {% empty %}
+        <p style="color:var(--text-muted);font-size:0.85rem;padding:0.8rem 0;">No pending tasks. Great job! 🎉</p>
+        {% endfor %}
+        <div style="padding-top:0.8rem;border-top:1px solid var(--border);margin-top:0.4rem;">
+          <a href="{% url 'task_list' %}" class="btn btn-outline btn-sm" style="width:100%;justify-content:center;">View All Tasks</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALERTS -->
+    {% if sick_cows > 0 or low_stock_count > 0 %}
+    <div class="panel">
+      <div class="panel-header"><span class="panel-title"><i class="fas fa-bell" style="color:var(--orange)"></i> Alerts</span></div>
+      <div class="panel-body">
+        {% if sick_cows > 0 %}
+        <div class="alert-item">
+          <i class="fas fa-heartbeat"></i>
+          <span><strong>{{ sick_cows }} cow{{ sick_cows|pluralize }}</strong> marked as sick — check health records</span>
+        </div>
+        {% endif %}
+        {% if low_stock_count > 0 %}
+        <div class="alert-item">
+          <i class="fas fa-boxes"></i>
+          <span><strong>{{ low_stock_count }} inventory item{{ low_stock_count|pluralize }}</strong> at or below reorder level</span>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- QUICK LINKS -->
+    <div class="panel">
+      <div class="panel-header"><span class="panel-title">Quick Links</span></div>
+      <div class="panel-body" style="display:flex;flex-direction:column;gap:0.5rem;">
+        <a href="{% url 'livestock_cow_list' %}" class="btn btn-outline btn-sm" style="justify-content:flex-start;"><i class="fas fa-cow"></i> Livestock Register</a>
+        <a href="{% url 'worker_list' %}" class="btn btn-outline btn-sm" style="justify-content:flex-start;"><i class="fas fa-users"></i> Worker List</a>
+        <a href="{% url 'expense_list' %}" class="btn btn-outline btn-sm" style="justify-content:flex-start;"><i class="fas fa-chart-pie"></i> Expense Report</a>
+        <a href="{% url 'inventory_list' %}" class="btn btn-outline btn-sm" style="justify-content:flex-start;"><i class="fas fa-warehouse"></i> Inventory Status</a>
+        <a href="/admin/" class="btn btn-ghost btn-sm" style="justify-content:flex-start;" target="_blank"><i class="fas fa-cog"></i> System Settings</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Scale milk bars to max
+  const bars = document.querySelectorAll('.milk-bar');
+  let max = 0;
+  bars.forEach(b => { const v = parseFloat(b.dataset.val || 0); if(v > max) max = v; });
+  bars.forEach(b => {
+    const v = parseFloat(b.dataset.val || 0);
+    const h = max > 0 ? Math.max(4, (v / max) * 90) : 4;
+    b.style.height = h + 'px';
+  });
+</script>
+{% endblock %}

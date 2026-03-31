@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}{{ cow.breed }} #{{ cow.tag_number }}{% endblock %}
+{% block extra_css %}
+<style>
+  .cow-detail-wrap { max-width: 1100px; margin: 0 auto; padding: 3rem 2rem 6rem; display: grid; grid-template-columns: 1fr 1.1fr; gap: 3rem; align-items: start; }
+  .cow-gallery { position: sticky; top: 90px; }
+  .cow-main-img { height: 380px; border-radius: 20px; background: linear-gradient(135deg, #e8f5e9, #a5d6a7); display: flex; align-items: center; justify-content: center; font-size: 6rem; overflow: hidden; margin-bottom: 1rem; }
+  .cow-main-img img { width: 100%; height: 100%; object-fit: cover; }
+  .cow-info { }
+  .cow-info .cow-breed-badge { font-size: 0.75rem; color: var(--green-mid); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.4rem; }
+  .cow-info h1 { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--green-dark); margin-bottom: 0.5rem; }
+  .cow-price-box { display: flex; align-items: baseline; gap: 0.8rem; margin: 1.2rem 0; }
+  .cow-price-big { font-family: 'Playfair Display', serif; font-size: 2.2rem; color: var(--green-dark); font-weight: 700; }
+  .cow-price-note { font-size: 0.85rem; color: var(--gray-600); }
+  .specs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin: 1.5rem 0; }
+  .spec-box { background: var(--cream); border-radius: 12px; padding: 1rem; }
+  .spec-box .spec-label { font-size: 0.72rem; color: var(--gray-600); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.3rem; }
+  .spec-box .spec-val { font-size: 0.95rem; font-weight: 700; color: var(--green-dark); }
+  .action-btns { display: flex; flex-direction: column; gap: 0.8rem; margin-top: 1.5rem; }
+  .action-btns .btn { justify-content: center; font-size: 1rem; padding: 1rem; }
+  @media (max-width: 768px) { .cow-detail-wrap { grid-template-columns: 1fr; } .cow-gallery { position: static; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="page-hero" style="padding:2.5rem 2rem;">
+  <div class="breadcrumb"><a href="{% url 'home' %}">Home</a> / <a href="{% url 'cow_list' %}">Buy Cows</a> / <span>#{{ cow.tag_number }}</span></div>
+</section>
+
+<div class="cow-detail-wrap">
+  <div class="cow-gallery">
+    <div class="cow-main-img">{% if cow.image %}<img src="{{ cow.image.url }}" alt="Cow {{ cow.tag_number }}">{% else %}🐄{% endif %}</div>
+    <div style="background:white;border-radius:14px;padding:1.2rem;box-shadow:var(--shadow);">
+      <h4 style="font-size:0.85rem;font-weight:700;color:var(--green-dark);margin-bottom:0.8rem;">📞 Interested? Contact Us</h4>
+      <a href="tel:{{ FARM_PHONE }}" class="btn btn-primary" style="width:100%;justify-content:center;margin-bottom:0.6rem;"><i class="fas fa-phone"></i> Call {{ FARM_PHONE }}</a>
+      <a href="https://wa.me/{{ FARM_WHATSAPP }}?text=Hello%2C%20I%20am%20interested%20in%20cow%20%23{{ cow.tag_number }}" target="_blank" class="btn btn-orange" style="width:100%;justify-content:center;"><i class="fab fa-whatsapp"></i> WhatsApp About This Cow</a>
+    </div>
+  </div>
+
+  <div class="cow-info">
+    <div class="cow-breed-badge">{{ cow.breed }} · #{{ cow.tag_number }}</div>
+    <h1>{% if cow.name %}{{ cow.name }}{% else %}{{ cow.breed }} — {{ cow.get_gender_display }}{% endif %}</h1>
+    <span class="badge {% if cow.status == 'available' %}badge-green{% elif cow.status == 'reserved' %}badge-orange{% else %}badge-gray{% endif %}" style="font-size:0.85rem;">{{ cow.get_status_display }}</span>
+    <div class="cow-price-box">
+      <span class="cow-price-big">KES {{ cow.price|floatformat:0 }}</span>
+      <span class="cow-price-note">Negotiable · Delivery available</span>
+    </div>
+
+    <div class="specs-grid">
+      <div class="spec-box">
+        <div class="spec-label">Breed</div>
+        <div class="spec-val">{{ cow.breed }}</div>
+      </div>
+      <div class="spec-box">
+        <div class="spec-label">Age</div>
+        <div class="spec-val">{{ cow.age_display }}</div>
+      </div>
+      <div class="spec-box">
+        <div class="spec-label">Gender</div>
+        <div class="spec-val">{{ cow.get_gender_display }}</div>
+      </div>
+      {% if cow.milk_production_liters %}
+      <div class="spec-box" style="background:rgba(45,122,79,0.08);">
+        <div class="spec-label">Milk Production</div>
+        <div class="spec-val" style="color:var(--green-mid);">{{ cow.milk_production_liters }}L / day</div>
+      </div>
+      {% endif %}
+      <div class="spec-box">
+        <div class="spec-label">Health Status</div>
+        <div class="spec-val">{{ cow.health_status }}</div>
+      </div>
+      <div class="spec-box">
+        <div class="spec-label">Tag Number</div>
+        <div class="spec-val">#{{ cow.tag_number }}</div>
+      </div>
+    </div>
+
+    {% if cow.description %}
+    <div style="background:var(--cream);border-radius:14px;padding:1.2rem;margin-bottom:1.5rem;">
+      <h4 style="font-size:0.85rem;font-weight:700;color:var(--green-dark);margin-bottom:0.5rem;">About This Cow</h4>
+      <p style="font-size:0.9rem;color:var(--gray-600);line-height:1.7;margin:0;">{{ cow.description }}</p>
+    </div>
+    {% endif %}
+
+    <div style="background:var(--cream);border-radius:14px;padding:1.2rem;margin-bottom:1.5rem;">
+      <h4 style="font-size:0.85rem;font-weight:700;color:var(--green-dark);margin-bottom:0.8rem;">✅ What's Included</h4>
+      <ul style="list-style:none;font-size:0.88rem;color:var(--gray-600);display:flex;flex-direction:column;gap:0.5rem;">
+        <li><i class="fas fa-check" style="color:var(--green-mid);margin-right:8px;"></i>Vaccination certificate</li>
+        <li><i class="fas fa-check" style="color:var(--green-mid);margin-right:8px;"></i>Health check clearance</li>
+        <li><i class="fas fa-check" style="color:var(--green-mid);margin-right:8px;"></i>Feeding guide</li>
+        <li><i class="fas fa-check" style="color:var(--green-mid);margin-right:8px;"></i>30-day post-purchase support</li>
+      </ul>
+    </div>
+
+    <div class="action-btns">
+      <a href="{% url 'booking_create' %}" class="btn btn-primary btn-lg"><i class="fas fa-calendar-check"></i> Book a Visit to See This Cow</a>
+      <a href="{% url 'cow_list' %}" class="btn btn-outline">← See More Cows</a>
+    </div>
+  </div>
+</div>
+
+{% if related %}
+<div style="background:white;padding:4rem 2rem;">
+  <div class="container">
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--green-dark);margin-bottom:2rem;text-align:center;">More {{ cow.breed }} Cows</h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.5rem;">
+      {% for c in related %}
+      <a href="{% url 'cow_detail' c.pk %}" style="text-decoration:none;">
+        <div style="background:var(--cream);border-radius:14px;overflow:hidden;transition:all 0.2s;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+          <div style="height:160px;background:linear-gradient(135deg,#e8f5e9,#c8e6c9);display:flex;align-items:center;justify-content:center;font-size:3rem;">{% if c.image %}<img src="{{ c.image.url }}" alt="" style="width:100%;height:100%;object-fit:cover;">{% else %}🐄{% endif %}</div>
+          <div style="padding:1rem;">
+            <div style="font-size:0.75rem;color:var(--green-mid);font-weight:700;">#{{ c.tag_number }}</div>
+            <div style="font-weight:700;color:var(--green-dark);margin:0.2rem 0;">{{ c.breed }}</div>
+            <div style="font-size:0.88rem;color:var(--gray-600);">KES {{ c.price|floatformat:0 }}{% if c.milk_production_liters %} · {{ c.milk_production_liters }}L/day{% endif %}</div>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

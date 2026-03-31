@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Contact Us{% endblock %}
+{% block extra_css %}
+<style>
+  .contact-wrap { max-width: 1100px; margin: 0 auto; padding: 4rem 2rem 6rem; }
+  .contact-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 3rem; }
+  .contact-info h2 { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--green-dark); margin-bottom: 1rem; }
+  .contact-info p { color: var(--gray-600); line-height: 1.8; margin-bottom: 1.5rem; }
+  .contact-method {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 1.2rem; background: white; border-radius: 14px;
+    box-shadow: var(--shadow); margin-bottom: 1rem;
+    transition: transform 0.15s;
+  }
+  .contact-method:hover { transform: translateY(-2px); }
+  .contact-method-icon {
+    width: 46px; height: 46px; border-radius: 12px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+  }
+  .contact-method-icon.green { background: rgba(45,122,79,0.12); color: var(--green-mid); }
+  .contact-method-icon.wa { background: rgba(37,211,102,0.12); color: #25d366; }
+  .contact-method-icon.yt { background: rgba(255,0,0,0.1); color: #ff0000; }
+  .contact-method-icon.tt { background: #f0f0f0; color: #333; }
+  .contact-method h4 { font-size: 0.82rem; color: var(--gray-600); font-weight: 600; margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .contact-method a, .contact-method p { color: var(--green-dark); font-weight: 700; font-size: 0.95rem; margin: 0; text-decoration: none; }
+  .contact-method a:hover { color: var(--orange); }
+  .contact-form-card { background: white; border-radius: 20px; padding: 2.5rem; box-shadow: var(--shadow); }
+  .contact-form-card h3 { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--green-dark); margin-bottom: 1.5rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 768px) { .contact-grid { grid-template-columns: 1fr; } .form-row { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <h1>Contact Us</h1>
+  <p>We're always happy to hear from you — call, WhatsApp, or fill out the form.</p>
+  <div class="breadcrumb"><a href="{% url 'home' %}">Home</a> / <span>Contact</span></div>
+</section>
+
+<div class="contact-wrap">
+  <div class="contact-grid">
+    <div class="contact-info">
+      <h2>Get In Touch</h2>
+      <p>Whether you want to buy cows, book training, ask about cowshed construction, or simply have a farming question — we're here to help.</p>
+
+      <a href="tel:{{ FARM_PHONE }}" class="contact-method" style="text-decoration:none;">
+        <div class="contact-method-icon green"><i class="fas fa-phone"></i></div>
+        <div><h4>Phone / Call</h4><p>{{ FARM_PHONE }}</p></div>
+      </a>
+      <a href="https://wa.me/{{ FARM_WHATSAPP }}" target="_blank" class="contact-method" style="text-decoration:none;">
+        <div class="contact-method-icon wa"><i class="fab fa-whatsapp"></i></div>
+        <div><h4>WhatsApp</h4><p>Chat with us now →</p></div>
+      </a>
+      <div class="contact-method">
+        <div class="contact-method-icon green"><i class="fas fa-map-marker-alt"></i></div>
+        <div><h4>Location</h4><p>{{ FARM_LOCATION }}</p></div>
+      </div>
+      <a href="https://youtube.com/@youngdon" target="_blank" class="contact-method" style="text-decoration:none;">
+        <div class="contact-method-icon yt"><i class="fab fa-youtube"></i></div>
+        <div><h4>YouTube</h4><p>@youngdon — Subscribe for free farming tips</p></div>
+      </a>
+      <a href="https://tiktok.com/@ngitau" target="_blank" class="contact-method" style="text-decoration:none;">
+        <div class="contact-method-icon tt"><i class="fab fa-tiktok"></i></div>
+        <div><h4>TikTok</h4><p>@ngitau — Short farming videos daily</p></div>
+      </a>
+    </div>
+
+    <div class="contact-form-card">
+      <h3>Send Us a Message</h3>
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Your Name *</label>
+            <input type="text" name="name" class="form-control" required placeholder="Full name">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone Number *</label>
+            <input type="tel" name="phone" class="form-control" required placeholder="07XX XXX XXX">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email (Optional)</label>
+          <input type="email" name="email" class="form-control" placeholder="your@email.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Message *</label>
+          <textarea name="message" class="form-control" required rows="5" placeholder="Tell us what you need — cows, training, construction quote, or any question..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%;justify-content:center;margin-top:0.5rem;">
+          <i class="fas fa-paper-plane"></i> Send Message
+        </button>
+        <p style="text-align:center;margin-top:1rem;font-size:0.82rem;color:var(--gray-600);">
+          Or call us directly: <a href="tel:{{ FARM_PHONE }}" style="color:var(--green-mid);font-weight:700;">{{ FARM_PHONE }}</a>
+        </p>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

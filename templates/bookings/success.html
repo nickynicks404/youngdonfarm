@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Booking Submitted{% endblock %}
+{% block content %}
+<div style="min-height:70vh;display:flex;align-items:center;justify-content:center;padding:3rem 2rem;">
+  <div style="text-align:center;max-width:500px;">
+    <div style="font-size:4rem;margin-bottom:1rem;">🎉</div>
+    <h1 style="font-family:'Playfair Display',serif;font-size:2rem;color:var(--green-dark);margin-bottom:0.8rem;">Booking Submitted!</h1>
+    <p style="color:var(--gray-600);margin-bottom:1.5rem;font-size:1.05rem;">Thank you! We'll confirm your booking via phone or WhatsApp within 24 hours.</p>
+    <div style="background:#d1fae5;border-radius:12px;padding:1.2rem;margin-bottom:2rem;font-size:0.9rem;color:#065f46;">
+      <i class="fas fa-phone"></i> We'll call you on the number you provided.<br>
+      <i class="fab fa-whatsapp" style="color:#25d366"></i> You can also WhatsApp us at {{ FARM_PHONE }}
+    </div>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+      <a href="{% url 'home' %}" class="btn btn-primary"><i class="fas fa-home"></i> Back to Home</a>
+      <a href="https://wa.me/{{ FARM_WHATSAPP }}" target="_blank" class="btn btn-orange"><i class="fab fa-whatsapp"></i> Chat on WhatsApp</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

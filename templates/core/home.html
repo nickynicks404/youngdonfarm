@@ -1,0 +1,422 @@
+{% extends 'base.html' %}
+{% block title %}Home{% endblock %}
+{% block extra_css %}
+<style>
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    background: linear-gradient(135deg, var(--green-dark) 0%, #0d3320 100%);
+    display: flex; align-items: center;
+    position: relative; overflow: hidden;
+    padding: 5rem 2rem 4rem;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 70% 50%, rgba(74,173,111,0.18) 0%, transparent 70%);
+  }
+  .hero-grid {
+    max-width: 1200px; margin: 0 auto; width: 100%;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+    position: relative; z-index: 1;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(232,119,34,0.2); border: 1px solid rgba(232,119,34,0.4);
+    color: var(--orange-light); padding: 0.4rem 1rem; border-radius: 20px;
+    font-size: 0.82rem; font-weight: 600; letter-spacing: 0.06em;
+    margin-bottom: 1.2rem;
+    animation: fadeInUp 0.6s ease both;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.4rem, 5vw, 3.8rem);
+    color: white; line-height: 1.15;
+    margin-bottom: 1.4rem;
+    animation: fadeInUp 0.6s 0.1s ease both;
+  }
+  .hero h1 em { color: var(--orange-light); font-style: normal; }
+  .hero-desc {
+    color: rgba(255,255,255,0.78);
+    font-size: 1.05rem; line-height: 1.75;
+    margin-bottom: 2rem;
+    animation: fadeInUp 0.6s 0.2s ease both;
+  }
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; animation: fadeInUp 0.6s 0.3s ease both; }
+  .hero-stats {
+    display: flex; gap: 2rem; margin-top: 2.5rem;
+    animation: fadeInUp 0.6s 0.4s ease both;
+  }
+  .hero-stat { text-align: center; }
+  .hero-stat .num { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: white; font-weight: 700; }
+  .hero-stat .label { font-size: 0.78rem; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.08em; }
+
+  .hero-visual {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    animation: fadeInRight 0.8s 0.2s ease both;
+  }
+  .hero-card {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    backdrop-filter: blur(8px);
+    border-radius: 16px; padding: 1.4rem;
+    transition: transform 0.2s;
+  }
+  .hero-card:hover { transform: translateY(-3px); }
+  .hero-card.accent { background: var(--orange); border-color: var(--orange); grid-column: span 2; }
+  .hero-card-icon { font-size: 1.8rem; margin-bottom: 0.6rem; }
+  .hero-card h4 { color: white; font-size: 0.95rem; font-weight: 600; margin-bottom: 0.3rem; }
+  .hero-card p { color: rgba(255,255,255,0.7); font-size: 0.82rem; }
+  .hero-card.accent h4 { font-size: 1.1rem; }
+  .hero-card.accent p { color: rgba(255,255,255,0.85); }
+
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeInRight { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: translateX(0); } }
+
+  /* SERVICES */
+  .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.8rem; }
+  .service-card {
+    background: white; border-radius: var(--radius-lg); padding: 2rem;
+    border: 1px solid rgba(0,0,0,0.06);
+    transition: all 0.25s; position: relative; overflow: hidden;
+  }
+  .service-card::before {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--green-mid), var(--orange));
+    transform: scaleX(0); transform-origin: left; transition: transform 0.3s;
+  }
+  .service-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+  .service-card:hover::before { transform: scaleX(1); }
+  .service-icon {
+    width: 60px; height: 60px;
+    background: linear-gradient(135deg, rgba(45,122,79,0.12), rgba(74,173,111,0.18));
+    border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; color: var(--green-mid); margin-bottom: 1.2rem;
+  }
+  .service-card h3 { font-size: 1.1rem; color: var(--green-dark); margin-bottom: 0.6rem; font-weight: 700; }
+  .service-card p { color: var(--gray-600); font-size: 0.9rem; line-height: 1.7; margin-bottom: 1.2rem; }
+  .service-price { font-size: 0.88rem; color: var(--orange); font-weight: 600; }
+
+  /* COWS */
+  .cows-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.8rem; }
+  .cow-card { background: white; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); transition: all 0.25s; }
+  .cow-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
+  .cow-img {
+    height: 200px; background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 4rem; position: relative; overflow: hidden;
+  }
+  .cow-img img { width: 100%; height: 100%; object-fit: cover; }
+  .cow-status {
+    position: absolute; top: 12px; right: 12px;
+  }
+  .cow-body { padding: 1.4rem; }
+  .cow-breed { font-size: 0.78rem; color: var(--green-mid); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.3rem; }
+  .cow-name { font-size: 1rem; font-weight: 700; color: var(--green-dark); margin-bottom: 0.8rem; }
+  .cow-specs { display: flex; gap: 1rem; font-size: 0.82rem; color: var(--gray-600); margin-bottom: 1rem; flex-wrap: wrap; }
+  .cow-spec { display: flex; align-items: center; gap: 4px; }
+  .cow-spec i { color: var(--green-mid); }
+  .cow-footer { display: flex; justify-content: space-between; align-items: center; }
+  .cow-price { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--green-dark); font-weight: 700; }
+
+  /* TESTIMONIALS */
+  .testimonials-section { background: var(--green-dark); padding: 5rem 2rem; }
+  .testimonials-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+  .testimonial-card {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius-lg); padding: 1.8rem;
+    transition: transform 0.2s;
+  }
+  .testimonial-card:hover { transform: translateY(-3px); }
+  .testimonial-stars { color: #fbbf24; font-size: 0.9rem; margin-bottom: 0.8rem; }
+  .testimonial-text { color: rgba(255,255,255,0.85); font-size: 0.95rem; line-height: 1.75; margin-bottom: 1.2rem; font-style: italic; }
+  .testimonial-author { display: flex; align-items: center; gap: 10px; }
+  .testimonial-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--green-mid);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; color: white; font-size: 1rem;
+  }
+  .testimonial-author h5 { color: white; font-size: 0.9rem; font-weight: 600; }
+  .testimonial-author span { color: rgba(255,255,255,0.55); font-size: 0.78rem; }
+
+  /* BLOG */
+  .blog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.8rem; }
+  .blog-card { background: white; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); transition: all 0.25s; }
+  .blog-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+  .blog-img { height: 180px; background: linear-gradient(135deg, #e8f5e9, #c8e6c9); display: flex; align-items: center; justify-content: center; font-size: 3rem; }
+  .blog-img img { width: 100%; height: 100%; object-fit: cover; }
+  .blog-body { padding: 1.4rem; }
+  .blog-category { font-size: 0.75rem; color: var(--green-mid); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.5rem; }
+  .blog-title { font-size: 1rem; font-weight: 700; color: var(--green-dark); margin-bottom: 0.6rem; line-height: 1.4; }
+  .blog-excerpt { font-size: 0.87rem; color: var(--gray-600); line-height: 1.65; margin-bottom: 1rem; }
+  .blog-date { font-size: 0.78rem; color: var(--gray-600); }
+
+  /* CTA SECTION */
+  .cta-section {
+    background: linear-gradient(135deg, var(--orange) 0%, #c45e10 100%);
+    padding: 5rem 2rem; text-align: center;
+  }
+  .cta-section h2 { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 4vw, 2.6rem); color: white; margin-bottom: 1rem; }
+  .cta-section p { color: rgba(255,255,255,0.85); font-size: 1.05rem; margin-bottom: 2rem; max-width: 540px; margin-left: auto; margin-right: auto; }
+  .cta-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+  @media (max-width: 768px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .hero-visual { display: none; }
+    .hero-stats { gap: 1.2rem; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid">
+    <div class="hero-content">
+      <div class="hero-badge">
+        <i class="fas fa-map-marker-alt"></i> Githunguri, Kiambu County
+      </div>
+      <h1>Farm Smarter with <em>Young Don Farm</em></h1>
+      <p class="hero-desc">
+        Kenya's trusted source for quality dairy breed cows, professional farm trainings,
+        farm visits, and expert cowshed construction. Start or grow your dairy farm today.
+      </p>
+      <div class="hero-btns">
+        <a href="{% url 'cow_list' %}" class="btn btn-orange btn-lg">
+          <i class="fas fa-cow"></i> Buy Quality Cows
+        </a>
+        <a href="{% url 'booking_create' %}" class="btn btn-white btn-lg">
+          <i class="fas fa-calendar-check"></i> Book a Visit
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="num">500+</div><div class="label">Cows Sold</div></div>
+        <div class="hero-stat"><div class="num">1,200+</div><div class="label">Farmers Trained</div></div>
+        <div class="hero-stat"><div class="num">10+</div><div class="label">Years Experience</div></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-card">
+        <div class="hero-card-icon">🐄</div>
+        <h4>Quality Breeds</h4>
+        <p>Friesian, Ayrshire, Jersey & Guernsey cows</p>
+      </div>
+      <div class="hero-card">
+        <div class="hero-card-icon">🎓</div>
+        <h4>Farm Training</h4>
+        <p>Practical sessions for beginners & pros</p>
+      </div>
+      <div class="hero-card">
+        <div class="hero-card-icon">🏗️</div>
+        <h4>Cowshed Build</h4>
+        <p>Modern, hygienic cowshed construction</p>
+      </div>
+      <div class="hero-card accent">
+        <div class="hero-card-icon">📞</div>
+        <h4>Call: {{ FARM_PHONE }}</h4>
+        <p>Talk to us on WhatsApp or call directly — we're always ready to help you start farming</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="section" style="background: white;">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-badge">What We Offer</div>
+      <h2 class="section-title">Our Services</h2>
+      <p class="section-subtitle">Comprehensive farming solutions from training to construction — everything you need to succeed.</p>
+    </div>
+    <div class="services-grid">
+      {% for service in services %}
+      <div class="service-card">
+        <div class="service-icon"><i class="fas {{ service.icon }}"></i></div>
+        <h3>{{ service.name }}</h3>
+        <p>{{ service.description|truncatewords:20 }}</p>
+        {% if service.price_label %}<div class="service-price">{{ service.price_label }}</div>{% endif %}
+        <br>
+        <a href="{% url 'booking_create' %}?service={{ service.service_type }}" class="btn btn-outline btn-sm">
+          Book Now <i class="fas fa-arrow-right"></i>
+        </a>
+      </div>
+      {% empty %}
+      <!-- Default services if no DB data yet -->
+      <div class="service-card">
+        <div class="service-icon"><i class="fas fa-graduation-cap"></i></div>
+        <h3>Farm Trainings</h3>
+        <p>Hands-on dairy farming training sessions for beginners and experienced farmers. Learn best practices from experts.</p>
+        <a href="{% url 'booking_create' %}?service=training" class="btn btn-outline btn-sm">Book Training <i class="fas fa-arrow-right"></i></a>
+      </div>
+      <div class="service-card">
+        <div class="service-icon"><i class="fas fa-eye"></i></div>
+        <h3>Farm Visits</h3>
+        <p>Come and see our modern dairy farm in Githunguri. Learn from real operations and get inspired for your own farm.</p>
+        <a href="{% url 'booking_create' %}?service=visit" class="btn btn-outline btn-sm">Book Visit <i class="fas fa-arrow-right"></i></a>
+      </div>
+      <div class="service-card">
+        <div class="service-icon"><i class="fas fa-hammer"></i></div>
+        <h3>Cowshed Construction</h3>
+        <p>We design and build modern, hygienic cowsheds tailored to your farm size and budget. Durable quality construction.</p>
+        <a href="{% url 'booking_create' %}?service=construction" class="btn btn-outline btn-sm">Get Quote <i class="fas fa-arrow-right"></i></a>
+      </div>
+      <div class="service-card">
+        <div class="service-icon"><i class="fas fa-cow"></i></div>
+        <h3>Quality Breed Cows</h3>
+        <p>We sell healthy, high-producing Friesian and crossbreed dairy cows. All cows are vaccinated and health-certified.</p>
+        <a href="{% url 'cow_list' %}" class="btn btn-outline btn-sm">See Cows <i class="fas fa-arrow-right"></i></a>
+      </div>
+      <div class="service-card">
+        <div class="service-icon"><i class="fas fa-podcast"></i></div>
+        <h3>Farm Podcasts</h3>
+        <p>Educational farming content on YouTube, TikTok, and Instagram. Subscribe @youngdon for weekly farming tips.</p>
+        <a href="{% url 'blog_list' %}" class="btn btn-outline btn-sm">Learn More <i class="fas fa-arrow-right"></i></a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED COWS -->
+<section class="section" style="background: var(--cream);">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-badge">Marketplace</div>
+      <h2 class="section-title">Quality Cows For Sale</h2>
+      <p class="section-subtitle">Healthy, high-producing dairy cows — all vaccinated, health certified, and ready for your farm.</p>
+    </div>
+    <div class="cows-grid">
+      {% for cow in featured_cows %}
+      <div class="cow-card">
+        <div class="cow-img">
+          {% if cow.image %}<img src="{{ cow.image.url }}" alt="{{ cow.tag_number }}">{% else %}🐄{% endif %}
+          <div class="cow-status"><span class="badge badge-green">Available</span></div>
+        </div>
+        <div class="cow-body">
+          <div class="cow-breed">{{ cow.breed }}</div>
+          <div class="cow-name">#{{ cow.tag_number }}{% if cow.name %} — {{ cow.name }}{% endif %}</div>
+          <div class="cow-specs">
+            <span class="cow-spec"><i class="fas fa-birthday-cake"></i> {{ cow.age_display }}</span>
+            {% if cow.milk_production_liters %}<span class="cow-spec"><i class="fas fa-tint"></i> {{ cow.milk_production_liters }}L/day</span>{% endif %}
+            <span class="cow-spec"><i class="fas fa-heart"></i> {{ cow.health_status }}</span>
+          </div>
+          <div class="cow-footer">
+            <div class="cow-price">KES {{ cow.price|floatformat:0 }}</div>
+            <a href="{% url 'cow_detail' cow.pk %}" class="btn btn-primary btn-sm">View Details</a>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      {% for i in "1234" %}
+      <div class="cow-card">
+        <div class="cow-img">🐄<div class="cow-status"><span class="badge badge-green">Available</span></div></div>
+        <div class="cow-body">
+          <div class="cow-breed">Friesian Cross</div>
+          <div class="cow-name">#YDF-00{{ forloop.counter }}</div>
+          <div class="cow-specs">
+            <span class="cow-spec"><i class="fas fa-birthday-cake"></i> 3yr</span>
+            <span class="cow-spec"><i class="fas fa-tint"></i> 18L/day</span>
+            <span class="cow-spec"><i class="fas fa-heart"></i> Healthy</span>
+          </div>
+          <div class="cow-footer">
+            <div class="cow-price">KES 120,000</div>
+            <a href="{% url 'cow_list' %}" class="btn btn-primary btn-sm">View Details</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+      {% endfor %}
+    </div>
+    <div style="text-align:center;margin-top:2.5rem;">
+      <a href="{% url 'cow_list' %}" class="btn btn-primary btn-lg">
+        <i class="fas fa-cow"></i> View All Available Cows
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials-section">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-badge" style="background:rgba(232,119,34,0.2);color:var(--orange-light)">Success Stories</div>
+      <h2 class="section-title" style="color:white">What Farmers Say</h2>
+      <p class="section-subtitle" style="color:rgba(255,255,255,0.7)">Real feedback from farmers we've trained and served across Kenya.</p>
+    </div>
+    <div class="testimonials-grid">
+      {% for t in testimonials %}
+      <div class="testimonial-card">
+        <div class="testimonial-stars">{% for i in "12345" %}{% if forloop.counter <= t.rating %}★{% else %}☆{% endif %}{% endfor %}</div>
+        <p class="testimonial-text">"{{ t.message }}"</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">{{ t.name|first }}</div>
+          <div><h5>{{ t.name }}</h5><span>{{ t.location }}</span></div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"I attended the farm training and bought 3 cows from Young Don Farm. My production has doubled. Best decision I ever made!"</p>
+        <div class="testimonial-author"><div class="testimonial-avatar">J</div><div><h5>John Kamau</h5><span>Nakuru</span></div></div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"The cowshed they built for me is excellent — proper drainage, ventilation, everything. The cows are very comfortable and producing well."</p>
+        <div class="testimonial-author"><div class="testimonial-avatar">M</div><div><h5>Mary Wanjiku</h5><span>Kiambu</span></div></div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"The farm visit was eye-opening. Seeing the operation helped me set up my own dairy farm properly. Highly recommend to anyone starting out."</p>
+        <div class="testimonial-author"><div class="testimonial-avatar">P</div><div><h5>Peter Mwangi</h5><span>Murang'a</span></div></div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- BLOG PREVIEW -->
+{% if recent_posts %}
+<section class="section" style="background:white;">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-badge">Learning Hub</div>
+      <h2 class="section-title">Farming Knowledge</h2>
+      <p class="section-subtitle">Guides, tips, and insights to help you farm better.</p>
+    </div>
+    <div class="blog-grid">
+      {% for post in recent_posts %}
+      <div class="blog-card">
+        <div class="blog-img">{% if post.image %}<img src="{{ post.image.url }}" alt="{{ post.title }}">{% else %}📖{% endif %}</div>
+        <div class="blog-body">
+          <div class="blog-category">{% if post.category %}{{ post.category }}{% else %}Farming Tips{% endif %}</div>
+          <div class="blog-title">{{ post.title }}</div>
+          <div class="blog-excerpt">{{ post.excerpt|truncatewords:18 }}</div>
+          <div class="blog-date"><i class="fas fa-calendar-alt"></i> {{ post.created_at|date:"d M Y" }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div style="text-align:center;margin-top:2rem;">
+      <a href="{% url 'blog_list' %}" class="btn btn-outline">Read All Articles</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="container">
+    <h2>Ready to Start Your Dairy Farming Journey?</h2>
+    <p>Whether you want to buy cows, attend training, or build a cowshed — we're here to help you every step of the way.</p>
+    <div class="cta-buttons">
+      <a href="{% url 'booking_create' %}" class="btn btn-white btn-lg"><i class="fas fa-calendar-check"></i> Book Now</a>
+      <a href="https://wa.me/{{ FARM_WHATSAPP }}" target="_blank" class="btn btn-lg" style="background:rgba(255,255,255,0.15);color:white;border:2px solid rgba(255,255,255,0.4)">
+        <i class="fab fa-whatsapp"></i> WhatsApp Us
+      </a>
+    </div>
+    <p style="margin-top:1.5rem;font-size:0.9rem;opacity:0.85;">📍 Visit us: {{ FARM_LOCATION }} &nbsp;|&nbsp; 📞 {{ FARM_PHONE }}</p>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Mark Attendance{% endblock %}
+{% block page_title %}Mark Attendance{% endblock %}
+
+{% block content %}
+<div style="max-width:700px;">
+  <div class="page-header">
+    <div><h1>Attendance — {{ today }}</h1><p>Mark attendance for all active workers</p></div>
+    <a href="{% url 'worker_list' %}" class="btn btn-ghost btn-sm"><i class="fas fa-arrow-left"></i> Workers</a>
+  </div>
+  <div class="panel">
+    <div class="panel-body">
+      <form method="post">
+        {% csrf_token %}
+        <div style="display:flex;flex-direction:column;gap:0.8rem;margin-bottom:1.5rem;">
+          {% for worker in workers %}
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:0.9rem 1rem;background:var(--bg);border-radius:10px;gap:1rem;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:36px;height:36px;border-radius:50%;background:var(--green-mid);display:flex;align-items:center;justify-content:center;font-size:0.85rem;font-weight:700;color:white;">
+                {{ worker.first_name|first }}{{ worker.last_name|first }}
+              </div>
+              <div>
+                <div style="font-weight:600;font-size:0.88rem;">{{ worker.full_name }}</div>
+                <div style="font-size:0.75rem;color:var(--text-muted);">{{ worker.role }}</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              {% with current=attendance_today|default_if_none:"" %}
+              {% for val, label in worker.attendance.model.STATUS_CHOICES %}
+              <label style="display:flex;align-items:center;gap:5px;font-size:0.8rem;font-weight:500;cursor:pointer;padding:5px 10px;border-radius:8px;border:1.5px solid {% if val == 'present' %}#a7f3d0{% elif val == 'absent' %}#fca5a5{% else %}#e5e7eb{% endif %};background:white;transition:all 0.15s;">
+                <input type="radio" name="status_{{ worker.pk }}" value="{{ val }}" style="display:none;"
+                  {% if attendance_today|default_if_none:False %}
+                    {% with att=attendance_today %}{% if worker.pk in att %}{% if att|default_if_none:"x" == val %}checked{% endif %}{% endif %}{% endwith %}
+                  {% endif %}
+                  onchange="this.parentElement.style.background='{% if val == 'present' %}#d1fae5{% elif val == 'absent' %}#fee2e2{% else %}#f3f4f6{% endif %}'">
+                {{ label }}
+              </label>
+              {% endfor %}
+              {% endwith %}
+            </div>
+          </div>
+          {% empty %}
+          <p style="color:var(--text-muted);text-align:center;padding:1rem;">No active workers found.</p>
+          {% endfor %}
+        </div>
+        {% if workers %}
+        <div style="display:flex;gap:0.8rem;">
+          <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Attendance</button>
+          <a href="{% url 'worker_list' %}" class="btn btn-ghost">Cancel</a>
+        </div>
+        {% endif %}
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
